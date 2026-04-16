@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Titus OS — Beta Access Application</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-dark: #5B21B6;
+    --purple-main: #7C3AED;
+    --purple-mid: #8B5CF6;
+    --purple-light: #A78BFA;
+    --purple-glow: rgba(139, 92, 246, 0.25);
+    --bg: #0F0B1A;
+    --card-bg: #1A1428;
+    --card-border: rgba(139, 92, 246, 0.15);
+    --text: #F1EAFF;
+    --text-muted: #A89BC2;
+    --input-bg: #231C33;
+    --input-border: rgba(139, 92, 246, 0.25);
+    --input-focus: #8B5CF6;
+    --success: #34D399;
+    --red: #EF4444;
+    --red-glow: rgba(239, 68, 68, 0.2);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  .bg-effects {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .bg-effects .orb {
+    position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.3;
+    animation: float 20s ease-in-out infinite;
+  }
+  .bg-effects .orb:nth-child(1) {
+    width: 600px; height: 600px; background: var(--purple-main);
+    top: -200px; right: -100px; animation-delay: 0s;
+  }
+  .bg-effects .orb:nth-child(2) {
+    width: 400px; height: 400px; background: #6D28D9;
+    bottom: -100px; left: -100px; animation-delay: -7s;
+  }
+  .bg-effects .orb:nth-child(3) {
+    width: 300px; height: 300px; background: var(--purple-light);
+    top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -14s; opacity: 0.15;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  .page-wrapper {
+    position: relative; z-index: 1;
+    max-width: 720px; margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center; margin-bottom: 20px;
+  }
+  .logo-container {
+    display: inline-block; margin-bottom: 24px;
+    animation: logoIn 0.8s ease-out;
+  }
+  .logo-container svg {
+    width: 100px; height: 100px;
+    border-radius: 22px;
+    box-shadow: 0 0 40px var(--purple-glow), 0 8px 32px rgba(0,0,0,0.4);
+  }
+  @keyframes logoIn {
+    from { opacity: 0; transform: translateY(-20px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+    color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 50px; margin-bottom: 20px;
+    box-shadow: 0 0 20px var(--purple-glow);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px var(--purple-glow); }
+    50% { box-shadow: 0 0 35px rgba(139, 92, 246, 0.45); }
+  }
+
+  .header h1 {
+    font-size: 42px; font-weight: 900; line-height: 1.1; margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff 0%, var(--purple-light) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header h1 span {
+    background: linear-gradient(135deg, var(--purple-light), var(--purple-mid));
+    -webkit-background-clip: text; background-clip: text;
+  }
+  .header .subtitle {
+    font-size: 18px; color: var(--text-muted); font-weight: 400; margin-top: 6px;
+  }
+
+  /* ========== SLOT COUNTER ========== */
+  .slot-counter-wrapper {
+    margin-bottom: 40px;
+  }
+  .slot-counter {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.06), rgba(124, 58, 237, 0.08));
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 20px; padding: 28px 32px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .slot-counter::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--purple-main), var(--red));
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  .slot-counter .urgency-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #F87171; margin-bottom: 14px;
+  }
+  .slot-counter .urgency-label .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #EF4444;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .slot-big-number {
+    font-size: 72px; font-weight: 900; line-height: 1;
+    background: linear-gradient(135deg, #F87171, #EF4444, var(--purple-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .slot-label {
+    font-size: 16px; font-weight: 600; color: var(--text-muted); margin-bottom: 18px;
+  }
+  .slot-label strong { color: #fff; }
+
+  /* Progress bar */
+  .slot-bar-container {
+    background: rgba(255,255,255,0.06); border-radius: 10px; height: 14px;
+    overflow: hidden; position: relative; margin-bottom: 10px;
+  }
+  .slot-bar-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--purple-main), #EF4444);
+    transition: width 0.8s ease;
+    position: relative;
+  }
+  .slot-bar-fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+    animation: barShine 2s ease-in-out infinite;
+  }
+  @keyframes barShine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .slot-meta {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .slot-meta .taken { color: #F87171; font-weight: 600; }
+
+  /* Occupied slot indicator */
+  .occupied-list {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 13px; color: var(--text-muted);
+  }
+  .occupied-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--purple-main); border: 2px solid var(--purple-light);
+  }
+
+  /* IMPACT MESSAGE */
+  .impact-section {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(91, 33, 182, 0.12));
+    border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 36px 32px; margin-bottom: 36px;
+    position: relative; overflow: hidden;
+  }
+  .impact-section::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--purple-main), var(--purple-light), var(--purple-main));
+  }
+  .impact-section h2 {
+    font-size: 22px; font-weight: 700; margin-bottom: 16px; color: #fff;
+  }
+  .impact-section p {
+    font-size: 15px; line-height: 1.75; color: var(--text-muted); margin-bottom: 14px;
+  }
+  .impact-section p:last-child { margin-bottom: 0; }
+  .impact-section strong { color: var(--purple-light); font-weight: 600; }
+
+  .feature-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0;
+  }
+  .feature-item {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(139, 92, 246, 0.06); border: 1px solid rgba(139, 92, 246, 0.1);
+    border-radius: 12px; padding: 12px 14px;
+    font-size: 13px; font-weight: 500; color: var(--text);
+  }
+  .feature-item .icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  /* CONFIDENTIAL NOTICE */
+  .confidential-notice {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: rgba(251, 191, 36, 0.06);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 14px; padding: 20px; margin-bottom: 36px;
+  }
+  .confidential-notice .shield {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(251, 191, 36, 0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .confidential-notice h3 {
+    font-size: 14px; font-weight: 700; color: #FCD34D; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .confidential-notice p {
+    font-size: 13px; line-height: 1.6; color: #D4A94C;
+  }
+
+  /* GOOGLE FORM LINK BANNER */
+  .google-form-banner {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, rgba(66, 133, 244, 0.08), rgba(124, 58, 237, 0.08));
+    border: 1px solid rgba(66, 133, 244, 0.25);
+    border-radius: 16px; padding: 22px 24px; margin-bottom: 36px;
+    cursor: pointer; text-decoration: none; color: var(--text);
+    transition: all 0.3s ease;
+  }
+  .google-form-banner:hover {
+    border-color: rgba(66, 133, 244, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(66, 133, 244, 0.15);
+  }
+  .google-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(66, 133, 244, 0.15);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .google-icon svg { width: 26px; height: 26px; }
+  .google-form-text h3 {
+    font-size: 15px; font-weight: 700; margin-bottom: 3px; color: #fff;
+  }
+  .google-form-text p {
+    font-size: 13px; color: var(--text-muted); line-height: 1.4;
+  }
+  .google-arrow {
+    margin-left: auto; font-size: 20px; color: #4285F4; flex-shrink: 0;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 24px; padding: 40px 36px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .form-card h2 {
+    font-size: 22px; font-weight: 700; margin-bottom: 6px;
+  }
+  .form-card .form-sub {
+    font-size: 14px; color: var(--text-muted); margin-bottom: 28px;
+  }
+
+  .form-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    display: block; font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 6px; letter-spacing: 0.2px;
+  }
+  label .req { color: var(--purple-light); }
+
+  input, select {
+    width: 100%; padding: 14px 16px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 12px; color: var(--text);
+    font-family: inherit; font-size: 15px;
+    transition: all 0.25s ease;
+    outline: none;
+  }
+  input::placeholder { color: rgba(168, 155, 194, 0.5); }
+  input:focus, select:focus {
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 3px var(--purple-glow);
+    background: rgba(35, 28, 51, 0.8);
+  }
+  select {
+    appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23A78BFA' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+  }
+  select option { background: var(--card-bg); color: var(--text); }
+
+  .or-divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 10px 0 20px; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .or-divider::before, .or-divider::after {
+    content: ''; flex: 1; height: 1px; background: rgba(139, 92, 246, 0.15);
+  }
+
+  .submit-btn {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+    color: #fff; font-family: inherit; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 14px; cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease; margin-top: 8px;
+    box-shadow: 0 4px 20px var(--purple-glow);
+    position: relative; overflow: hidden;
+  }
+  .submit-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(124, 58, 237, 0.5);
+  }
+  .submit-btn:hover::before { opacity: 1; }
+  .submit-btn:active { transform: translateY(0); }
+
+  .google-form-btn {
+    width: 100%; padding: 16px;
+    background: transparent;
+    border: 2px solid rgba(66, 133, 244, 0.4);
+    color: #93B5F5; font-family: inherit; font-size: 14px; font-weight: 600;
+    border-radius: 14px; cursor: pointer; margin-top: 12px;
+    transition: all 0.3s ease;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    text-decoration: none;
+  }
+  .google-form-btn:hover {
+    background: rgba(66, 133, 244, 0.08);
+    border-color: rgba(66, 133, 244, 0.6);
+    color: #A8C5F7;
+  }
+  .google-form-btn svg { width: 18px; height: 18px; }
+
+  /* SUCCESS STATE */
+  .success-overlay {
+    display: none; text-align: center; padding: 60px 20px;
+  }
+  .success-overlay.active { display: block; }
+  .success-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, #34D399, #059669);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 40px; margin-bottom: 24px;
+    box-shadow: 0 0 40px rgba(52, 211, 153, 0.3);
+    animation: bounceIn 0.6s ease-out;
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  .success-overlay h2 {
+    font-size: 26px; font-weight: 800; margin-bottom: 12px;
+  }
+  .success-overlay p {
+    font-size: 15px; color: var(--text-muted); line-height: 1.7; max-width: 440px; margin: 0 auto;
+  }
+  .success-overlay .slots-note {
+    display: inline-block; margin-top: 18px; padding: 10px 20px;
+    background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 10px; font-size: 13px; font-weight: 600; color: #F87171;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; margin-top: 48px;
+    font-size: 12px; color: rgba(168, 155, 194, 0.4);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .page-wrapper { padding: 24px 16px 40px; }
+    .header h1 { font-size: 30px; }
+    .form-row { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .form-card { padding: 28px 20px; }
+    .impact-section { padding: 28px 20px; }
+    .slot-big-number { font-size: 56px; }
+    .slot-counter { padding: 22px 20px; }
+    .google-form-banner { flex-direction: column; text-align: center; }
+    .google-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-effects">
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+</div>
+
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-container">
+      <svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8B5CF6"/>
+            <stop offset="100%" stop-color="#7C3AED"/>
+          </linearGradient>
+        </defs>
+        <!-- Rounded square background -->
+        <rect width="260" height="260" rx="52" ry="52" fill="url(#bgGrad)"/>
+        <!-- T shape: left top block -->
+        <rect x="52" y="38" width="58" height="62" rx="14" ry="14" fill="#fff"/>
+        <!-- T shape: right top block -->
+        <rect x="150" y="38" width="58" height="62" rx="14" ry="14" fill="#fff"/>
+        <!-- T shape: vertical stem -->
+        <rect x="102" y="38" width="56" height="140" rx="10" ry="10" fill="#fff"/>
+        <!-- Smile / half circle at bottom -->
+        <path d="M60,178 Q60,228 130,228 Q200,228 200,178" fill="none" stroke="#fff" stroke-width="0" />
+        <ellipse cx="130" cy="195" rx="72" ry="42" fill="#fff" clip-path="url(#smileClip)"/>
+        <defs>
+          <clipPath id="smileClip">
+            <rect x="58" y="195" width="144" height="50"/>
+          </clipPath>
+        </defs>
+      </svg>
+    </div>
+    <div><span class="badge">Exclusive Beta Program</span></div>
+    <h1>Titus <span>OS</span></h1>
+    <p class="subtitle">The Operating System Built for Business</p>
+  </div>
+
+  <!-- ========== SLOT COUNTER ========== -->
+  <div class="slot-counter-wrapper">
+    <div class="slot-counter">
+      <div class="urgency-label"><span class="dot"></span> Limited Availability — Act Now</div>
+      <div class="slot-big-number" id="slotsRemaining">99</div>
+      <div class="slot-label">of <strong>100</strong> Beta Slots Remaining</div>
+
+      <div class="slot-bar-container">
+        <div class="slot-bar-fill" id="slotBar" style="width: 1%;"></div>
+      </div>
+      <div class="slot-meta">
+        <span class="taken"><span id="slotsTaken">1</span> slot claimed</span>
+        <span><span id="slotsOpen">99</span> slots open</span>
+      </div>
+
+      <div class="occupied-list">
+        <span class="occupied-dot"></span>
+        <span>Slot #001 — <em style="color: var(--purple-light);">Claimed</em></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPACT MESSAGE -->
+  <div class="impact-section">
+    <h2>Your Business Deserves an OS That Works as Hard as You Do.</h2>
+    <p>
+      <strong>Titus OS</strong> is not just another operating system — it's a purpose-built platform designed from the ground up for business owners, entrepreneurs, and forward-thinking companies who refuse to settle for "good enough."
+    </p>
+    <p>
+      We're reimagining how businesses interact with technology: faster workflows, seamless integrations, and an environment built around <strong>productivity, security, and scale</strong>. Whether you're a solo founder or managing a team of hundreds, Titus OS adapts to the way you work — not the other way around.
+    </p>
+
+    <div class="feature-grid">
+      <div class="feature-item">
+        <div class="icon">&#9889;</div>
+        <span>Lightning-Fast Performance</span>
+      </div>
+      <div class="feature-item">
+        <div class="icon">&#128274;</div>
+        <span>Enterprise-Grade Security</span>
+      </div>
+      <div class="feature-item">
+        <div class="icon">&#128640;</div>
+        <span>Built for Business Scale</span>
+      </div>
+      <div class="feature-item">
+        <div class="icon">&#129302;</div>
+        <span>Smart Workflow Automation</span>
+      </div>
+    </div>
+
+    <p>
+      You're among a select group of business leaders invited to experience Titus OS before the world does. Your feedback will directly shape the future of this platform. <strong>This is your chance to lead the shift.</strong>
+    </p>
+  </div>
+
+  <!-- CONFIDENTIAL NOTICE -->
+  <div class="confidential-notice">
+    <div class="shield">&#128272;</div>
+    <div>
+      <h3>&#x1F512; Confidential — Please Read</h3>
+      <p>
+        Upon approval, you will receive a <strong style="color:#FCD34D;">unique password</strong> granting access to the Titus OS beta site. This password is tied to <strong style="color:#FCD34D;">one account only</strong> — please choose your account carefully, as it cannot be transferred or shared. Keep your credentials strictly confidential. Unauthorized sharing may result in revocation of beta access.
+      </p>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card" id="formCard">
+    <div id="formContent">
+      <h2>Apply for Beta Access</h2>
+      <p class="form-sub">Fill out the form below — all signups are sent directly to our team for review.</p>
+
+      <!-- FormSubmit.co sends submissions to your email without any backend -->
+      <form id="betaForm" action="https://formsubmit.co/reneidowu@destaholdings.com" method="POST">
+
+        <!-- FormSubmit config (hidden) -->
+        <input type="hidden" name="_subject" value="New Titus OS Beta Signup!">
+        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_template" value="box">
+        <input type="hidden" name="_next" id="redirectURL">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name <span class="req">*</span></label>
+            <input type="text" name="First Name" placeholder="John" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name <span class="req">*</span></label>
+            <input type="text" name="Last Name" placeholder="Doe" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" name="Phone" placeholder="(555) 123-4567" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" name="Email" placeholder="john@company.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Company Name <span class="req">*</span></label>
+          <input type="text" name="Company" placeholder="Your company name or 'Self / Independent'" required>
+        </div>
+
+        <div class="form-group">
+          <label>Industry <span class="req">*</span></label>
+          <select name="Industry" required>
+            <option value="" disabled selected>Select your industry</option>
+            <option value="CFO Partner">CFO Partner</option>
+            <option value="Management Consulting">Management Consulting</option>
+            <option value="Construction">Construction</option>
+            <option value="Architecture & Urban Design">Architecture & Urban Design</option>
+            <option value="Real Estate Brokerage">Real Estate Brokerage</option>
+            <option value="Real Estate Investing">Real Estate Investing</option>
+            <option value="Marketing & Creative">Marketing & Creative</option>
+            <option value="IT Services / MSP">IT Services / MSP</option>
+            <option value="Energy">Energy</option>
+            <option value="Agriculture">Agriculture</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Logistics">Logistics</option>
+            <option value="Legal">Legal</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Retail / E-commerce">Retail / E-commerce</option>
+            <option value="Non-Profit">Non-Profit</option>
+            <option value="HR Consulting">HR Consulting</option>
+            <option value="Health & Wellness">Health & Wellness</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Company Size</label>
+          <select name="Company Size">
+            <option value="" disabled selected>Select your company size</option>
+            <option value="Just Me (Solo / Freelancer)">Just Me (Solo / Freelancer)</option>
+            <option value="2-10 employees">2 – 10 employees</option>
+            <option value="11-50 employees">11 – 50 employees</option>
+            <option value="51-200 employees">51 – 200 employees</option>
+            <option value="200+ employees">200+ employees</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>How did you hear about Titus OS?</label>
+          <select name="Referral Source">
+            <option value="" disabled selected>Select one</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Friend / Colleague Referral">Friend / Colleague Referral</option>
+            <option value="Online Search">Online Search</option>
+            <option value="Event / Conference">Event / Conference</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <button type="submit" class="submit-btn" onclick="claimSlot()">
+          &#x1F680;&nbsp; Claim Your Beta Slot
+        </button>
+
+        <div class="or-divider">or apply via</div>
+
+        <!-- Google Form link — replace YOUR_GOOGLE_FORM_ID with your actual form URL -->
+        <a href="https://docs.google.com/forms/d/e/YOUR_GOOGLE_FORM_ID/viewform" target="_blank" class="google-form-btn" id="googleFormLink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Open Google Form Instead
+        </a>
+      </form>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="success-overlay" id="successMsg">
+      <div class="success-icon">&#10003;</div>
+      <h2>You're In — Slot Claimed!</h2>
+      <p>
+        Thank you for your interest in Titus OS! We're thrilled to have you on board.
+        Your application has been sent to our team at Desta Holdings. We'll review it and reach out with your exclusive, one-account-only access credentials soon. Keep an eye on your inbox!
+      </p>
+      <div class="slots-note" id="successSlotNote">
+        &#x1F525; Only <span id="successSlots">98</span> slots remaining
+      </div>
+    </div>
+  </div>
+
+  <!-- THANK YOU -->
+  <div class="footer">
+    <p>&copy; 2026 Titus OS &middot; Desta Holdings &middot; All rights reserved. Confidential Beta Program.</p>
+  </div>
+
+</div>
+
+<script>
+  // ===== SLOT MANAGEMENT =====
+  const TOTAL_SLOTS = 100;
+  const STORAGE_KEY = 'titus_beta_slots_taken';
+
+  // Initialize: 1 slot already occupied
+  function getSlotsTaken() {
+    try {
+      const val = parseInt(localStorage.getItem(STORAGE_KEY));
+      return isNaN(val) ? 1 : Math.max(1, Math.min(val, TOTAL_SLOTS));
+    } catch(e) {
+      return 1;
+    }
+  }
+
+  function setSlotsTaken(n) {
+    try { localStorage.setItem(STORAGE_KEY, n); } catch(e) {}
+  }
+
+  function updateSlotDisplay(taken) {
+    const remaining = TOTAL_SLOTS - taken;
+    const pct = (taken / TOTAL_SLOTS) * 100;
+
+    document.getElementById('slotsRemaining').textContent = remaining;
+    document.getElementById('slotsTaken').textContent = taken;
+    document.getElementById('slotsOpen').textContent = remaining;
+    document.getElementById('slotBar').style.width = pct + '%';
+
+    // Update bar color when getting low
+    if (remaining <= 10) {
+      document.getElementById('slotBar').style.background = 'linear-gradient(90deg, #EF4444, #DC2626)';
+    }
+
+    // Disable form if full
+    if (remaining <= 0) {
+      const btn = document.querySelector('.submit-btn');
+      btn.textContent = 'All Slots Filled — Waitlist Only';
+      btn.style.background = 'linear-gradient(135deg, #4B5563, #374151)';
+      btn.style.boxShadow = 'none';
+    }
+  }
+
+  function claimSlot() {
+    const taken = getSlotsTaken() + 1;
+    setSlotsTaken(taken);
+    const remaining = TOTAL_SLOTS - taken;
+    document.getElementById('successSlots').textContent = remaining;
+  }
+
+  // Set the redirect URL to come back to this page after FormSubmit
+  document.getElementById('redirectURL').value = window.location.href;
+
+  // Init display
+  updateSlotDisplay(getSlotsTaken());
+</script>
+
+</body>
+</html>
